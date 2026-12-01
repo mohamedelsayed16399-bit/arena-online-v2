@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="description" content="ساحة الأبطال v2 — لعبة قتال أونلاين عربية في المتصفح">
+<meta name="theme-color" content="#0b0e1a">
+<title>ساحة الأبطال v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- شاشة البداية -->
+  <section id="menu" class="screen active">
+    <div class="menu-wrap">
+      <h1 class="title">ساحة الأبطال</h1>
+      <p class="subtitle">معركة أونلاين في المتصفح — اضرب صحابك قبل ما يضربوك</p>
+
+      <div class="card">
+        <label class="field-label" for="nick">اسمك في اللعبة</label>
+        <input id="nick" maxlength="14" placeholder="اكتب اسمك" autocomplete="off">
+
+        <p id="status" class="status">جاري التحقق من الإعدادات…</p>
+
+        <button id="btn-online" class="btn primary" disabled>العب أونلاين (الغرفة العامة)</button>
+
+        <div class="row">
+          <input id="room-code" maxlength="12" placeholder="كود الغرفة (حروف إنجليزي)" autocomplete="off">
+          <button id="btn-join" class="btn" disabled>ادخل</button>
+        </div>
+        <button id="btn-new" class="btn" disabled>اعمل غرفة جديدة وابعت كودها</button>
+        <button id="btn-solo" class="btn ghost">العب لوحدك ضد بوتات</button>
+      </div>
+
+      <div class="card">
+        <h2>المتصدرين</h2>
+        <p id="board-note" class="muted"></p>
+        <table id="board">
+          <thead><tr><th>#</th><th>الاسم</th><th>القتلى</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- شاشة اللعب -->
+  <section id="game" class="screen">
+    <canvas id="cv"></canvas>
+
+    <div id="hud">
+      <div class="hud-row">
+        <span id="hud-room">—</span>
+        <span>متصل: <b id="hud-count">1</b></span>
+        <span>قتلت: <b id="hud-kills">0</b></span>
+        <span>اتقتلت: <b id="hud-deaths">0</b></span>
+      </div>
+      <div class="hud-row">
+        <div class="hpbar"><div id="hp-fill"></div></div>
+        <button id="btn-share" class="btn small" hidden>انسخ رابط الغرفة</button>
+        <button id="btn-leave" class="btn small">خروج</button>
+      </div>
+    </div>
+
+    <div id="feed"></div>
+    <div id="respawn" class="center-msg" hidden>هترجع بعد <span id="respawn-sec">3</span> ثانية</div>
+
+    <div id="joy-left" class="joy touch-only"><div class="knob"></div></div>
+    <div id="joy-right" class="joy touch-only"><div class="knob"></div></div>
+    <div id="hint" class="hint">حركة: WASD أو الأسهم — تصويب: الماوس — ضرب: كليك أو مسافة</div>
+  </section>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
