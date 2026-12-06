@@ -639,15 +639,37 @@
     $('menu').classList.add('active');
     loadBoards();
   }
+  function showLinkBox(link) {
+    const o = document.createElement('div'); o.className = 'muse-link-overlay';
+    o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;box-sizing:border-box';
+    const b = document.createElement('div'); b.setAttribute('role', 'dialog');
+    b.style.cssText = 'background:#fff;color:#111827;border-radius:16px;padding:20px;max-width:360px;width:100%;text-align:center;box-shadow:0 12px 32px rgba(0,0,0,.35);box-sizing:border-box';
+    const p = document.createElement('p'); p.textContent = 'انسخ الرابط ده وابعته لصحابك';
+    p.style.cssText = 'margin:0 0 12px;font-size:16px;line-height:1.6';
+    const inp = document.createElement('input'); inp.readOnly = true; inp.value = link; inp.dir = 'ltr';
+    inp.style.cssText = 'width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;font-size:14px;margin-bottom:12px';
+    inp.onclick = () => inp.select();
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:10px;justify-content:center;flex-wrap:wrap';
+    const cp = document.createElement('button'); cp.textContent = 'نسخ الرابط';
+    cp.style.cssText = 'min-height:44px;min-width:110px;border:0;border-radius:10px;background:#16a34a;color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:10px 18px';
+    cp.onclick = () => { inp.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} if (ok) { feedAdd('اتنسخ الرابط'); o.remove(); } };
+    const cl = document.createElement('button'); cl.textContent = 'تمام';
+    cl.style.cssText = 'min-height:44px;min-width:110px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#111827;font:inherit;font-weight:700;cursor:pointer;padding:10px 18px';
+    cl.onclick = () => o.remove();
+    o.onclick = (e) => { if (e.target === o) o.remove(); };
+    row.appendChild(cp); row.appendChild(cl); b.appendChild(p); b.appendChild(inp); b.appendChild(row); o.appendChild(b);
+    document.body.appendChild(o); inp.focus(); inp.select();
+  }
   function shareLink() {
     const link = location.origin + location.pathname + '?room=' + S.room;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(link).then(
         () => feedAdd('اتنسخ الرابط'),
-        () => window.prompt('انسخ الرابط ده وابعته لصحابك', link)
+        () => showLinkBox(link)
       );
     } else {
-      window.prompt('انسخ الرابط ده وابعته لصحابك', link);
+      showLinkBox(link);
     }
   }
 
