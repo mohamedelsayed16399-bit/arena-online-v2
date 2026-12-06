@@ -26,6 +26,17 @@
   const $ = (id) => document.getElementById(id);
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  // ===== تخزين آمن: لو المتصفح مانع localStorage نشتغل من الذاكرة =====
+  const store = (() => {
+    const mem = {};
+    let ls = null;
+    try { ls = window.localStorage; ls.setItem('__arena_t', '1'); ls.removeItem('__arena_t'); } catch (e) { ls = null; }
+    return {
+      get(k) { try { const v = ls ? ls.getItem(k) : null; return v !== null && v !== undefined ? v : (k in mem ? mem[k] : null); } catch (e) { return k in mem ? mem[k] : null; } },
+      set(k, v) { mem[k] = String(v); try { if (ls) ls.setItem(k, v); } catch (e) { /* الذاكرة كفاية */ } }
+    };
+  })();
+
   // ===== الحالة =====
   const S = {
     screen: 'menu',
@@ -120,13 +131,13 @@
   }
   function readName() {
     let n = ($('nick').value || '').trim().slice(0, 14);
-    if (!n) n = localStorage.getItem(NICK_KEY) || ('لاعب' + Math.floor(100 + Math.random() * 900));
-    localStorage.setItem(NICK_KEY, n);
+    if (!n) n = store.get(NICK_KEY) || ('لاعب' + Math.floor(100 + Math.random() * 900));
+    store.set(NICK_KEY, n);
     return n;
   }
   function localUid() {
-    let id = localStorage.getItem(SOLO_UID_KEY);
-    if (!id) { id = 'solo-' + Math.random().toString(36).slice(2, 10); localStorage.setItem(SOLO_UID_KEY, id); }
+    let id = store.get(SOLO_UID_KEY);
+    if (!id) { id = 'solo-' + Math.random().toString(36).slice(2, 10); store.set(SOLO_UID_KEY, id); }
     return id;
   }
   function setStatus(text, kind) {
@@ -303,12 +314,12 @@
       .catch((e) => console.warn('[arena] leaderboard save failed', e && e.code));
   }
   function loadSolo() {
-    try { return JSON.parse(localStorage.getItem(SOLO_BOARD_KEY)) || {}; } catch (e) { return {}; }
+    try { return JSON.parse(store.get(SOLO_BOARD_KEY)) || {}; } catch (e) { return {}; }
   }
   function saveSoloKill(name) {
     const b = loadSolo();
     b[name] = (b[name] || 0) + 1;
-    localStorage.setItem(SOLO_BOARD_KEY, JSON.stringify(b));
+    store.set(SOLO_BOARD_KEY, JSON.stringify(b));
   }
 
   // ===== البوتات (لوحدك) =====
@@ -834,7 +845,7 @@
 
   // ===== بداية التشغيل =====
   async function boot() {
-    $('nick').value = localStorage.getItem(NICK_KEY) || '';
+    $('nick').value = store.get(NICK_KEY) || '';
     const room = new URLSearchParams(location.search).get('room');
     if (room) $('room-code').value = cleanCode(room);
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');
