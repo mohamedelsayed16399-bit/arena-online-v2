@@ -79,6 +79,7 @@
       if (!firebase.apps.length) firebase.initializeApp(window.FIREBASE_CONFIG);
       auth = firebase.auth();
       db = firebase.database();
+      if (auth.currentUser) { S.uid = auth.currentUser.uid; return 'ok'; }
       const cred = await auth.signInAnonymously();
       S.uid = cred.user.uid;
       return 'ok';
@@ -701,8 +702,28 @@
   }
 
   // ===== أزرار =====
-  function guardOnline(fn) {
-    if (!S.fbReady || !db) { setStatus(MSG['error'], 'bad'); return; }
+  let onlinePromise = null;
+  function connectOnline() {
+    if (S.fbReady && db) return Promise.resolve('ok');
+    if (!onlinePromise) {
+      onlinePromise = Promise.race([
+        initOnline(),
+        new Promise((res) => setTimeout(() => res('timeout'), 10000))
+      ]).then((r) => {
+        if (r === 'ok') { S.fbReady = true; loadBoards(); }
+        else onlinePromise = null; // اسمح بإعادة المحاولة
+        return r;
+      });
+    }
+    return onlinePromise;
+  }
+  async function guardOnline(fn) {
+    if (!S.fbReady || !db) {
+      setStatus('جاري الاتصال بالسيرفر…');
+      const r = await connectOnline();
+      if (r !== 'ok') { setStatus(MSG[r] || MSG.error, 'bad'); return; }
+      setStatus('متصل بالسيرفر.', 'good');
+    }
     fn().catch((e) => {
       console.warn('[arena] join failed', e && e.code);
       setStatus('ماقدرناش ندخل الغرفة دي. جرب تاني، أو العب لوحدك.', 'bad');
@@ -802,18 +823,15 @@
     loadBoards();
     requestAnimationFrame(loop);
 
-    setStatus('جاري التحقق من الإعدادات…');
-    const r = await Promise.race([
-      initOnline(),
-      new Promise((res) => setTimeout(() => res('timeout'), 10000))
-    ]);
-    if (r === 'ok') {
-      S.fbReady = true;
-      ['btn-online', 'btn-join', 'btn-new'].forEach((id) => { $(id).disabled = false; });
-      setStatus('متصل بالسيرفر. اختار غرفة عامة، أو اعمل غرفة جديدة وابعت كودها لصحابك.', 'good');
-      loadBoards();
+    // تسجيل الدخول مؤجل: مفيش حساب مجهول بيتعمل عند فتح الصفحة.
+    // الاتصال (Anonymous Auth) بيحصل أول مرة المستخدم يختار اللعب أونلاين.
+    if (!cfgReady()) {
+      setStatus(MSG['no-config']);
+    } else if (typeof firebase === 'undefined') {
+      setStatus(MSG['no-sdk']);
     } else {
-      setStatus(MSG[r] || MSG.error);
+      ['btn-online', 'btn-join', 'btn-new'].forEach((id) => { $(id).disabled = false; });
+      setStatus('الأونلاين جاهز — دوس أي زر أونلاين عشان نتصل بالسيرفر، أو العب لوحدك ضد بوتات من غير حساب.');
     }
   }
 
