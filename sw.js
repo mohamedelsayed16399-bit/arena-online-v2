@@ -1,4 +1,4 @@
-const CACHE = 'arena-online-v2-v6';
+const CACHE = 'arena-online-v2-v6-61296370';
 const PREFIX = 'arena-online-v2-';
 const LEGACY = ['v4-arena-online-v2'];
 function isOwnCache(k) { return (k.startsWith(PREFIX) || LEGACY.indexOf(k) !== -1) && k !== CACHE; }

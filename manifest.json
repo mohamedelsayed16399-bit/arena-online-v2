@@ -1,0 +1,39 @@
+{
+ "background_color": "#0b0e1a",
+ "description": "ساحة الأبطال v2 — لعبة قتال أونلاين عربية في المتصفح",
+ "dir": "rtl",
+ "display": "standalone",
+ "icons": [
+  {
+   "purpose": "any",
+   "sizes": "any",
+   "src": "icon.svg",
+   "type": "image/svg+xml"
+  },
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "lang": "ar",
+ "name": "ساحة الأبطال v2",
+ "scope": ".",
+ "short_name": "ساحة الأبطال",
+ "start_url": "./index.html",
+ "theme_color": "#0b0e1a",
+ "id": "."
+}
